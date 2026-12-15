@@ -1,0 +1,6 @@
+<?php
+require_once dirname(__DIR__).'/config.php';
+if(!empty($_SESSION['admin_id']))go('admin/index.php');$error='';
+if($_SERVER['REQUEST_METHOD']==='POST'){verify_csrf();$stmt=db()->prepare('SELECT * FROM admins WHERE email=?');$stmt->execute([trim($_POST['email']??'')]);$admin=$stmt->fetch();if($admin&&password_verify($_POST['password']??'',$admin['password_hash'])){session_regenerate_id(true);$_SESSION['admin_id']=$admin['id'];$_SESSION['admin_name']=$admin['name'];go('admin/index.php');}$error='Email atau kata sandi tidak cocok.';}
+$pageTitle='Login admin';require dirname(__DIR__).'/includes/header.php';
+?><section class="page-content"><div class="container"><form method="post" class="panel auth-wrap"><span class="eyebrow">Area terbatas</span><h1>Masuk admin</h1><p class="muted">Kelola pesanan, calon mitra, dan hasil validasi MVP.</p><?php if($error): ?><div class="flash error"><?=e($error)?></div><?php endif; ?><input type="hidden" name="csrf" value="<?=e(csrf_token())?>"><div class="field"><label>Email</label><input name="email" type="email" required autocomplete="username"></div><div class="field"><label>Kata sandi</label><input name="password" type="password" required autocomplete="current-password"></div><button class="btn btn-primary form-submit">Masuk</button></form></div></section><?php require dirname(__DIR__).'/includes/footer.php'; ?>
